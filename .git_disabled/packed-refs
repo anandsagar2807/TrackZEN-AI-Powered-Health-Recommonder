@@ -1,0 +1,5 @@
+# pack-refs with: peeled fully-peeled sorted 
+f2f15b03a9469f7aec5978883a94a754170b36fc refs/remotes/origin/aura-space
+f486ac925de535b2ff0a0164096218c0e2c5d012 refs/remotes/origin/main
+140b8eda756604daeedc3c1ab98a296ed0d65852 refs/remotes/origin/pixel-haven
+c6a4c53fbc7c11aef4902951f9f9680409d1130e refs/remotes/origin/pixel-nest
