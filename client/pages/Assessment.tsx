@@ -13,7 +13,7 @@ import { Slider } from "@/components/ui/slider";
 import {
   Heart, Stethoscope, Brain, ArrowLeft, ArrowRight,
   CheckCircle, AlertCircle, Calculator, TrendingUp,
-  Activity, Scale, Clock, Zap, MapPin, Loader2
+  Activity, Scale, Clock, Zap, MapPin, Loader2, Target, BarChart3, Download, Share2, Pill, FileText
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { userDataService } from "@/lib/userDataService";
@@ -60,6 +60,43 @@ interface HealthAssessmentData {
   // Helper fields for BMI calculation
   height: string;
   weight: string;
+
+  // Additional health metrics
+  waistCircumference: string;
+  systolicBP: string;
+  diastolicBP: string;
+  fastingGlucose: string;
+  totalCholesterol: string;
+  hdlCholesterol: string;
+  ldlCholesterol: string;
+  triglycerides: string;
+
+  // Lifestyle factors
+  smokingStatus: string;
+  alcoholUse: string;
+  physicalActivityLevel: string;
+  sleepQuality: string;
+  dietQualityScore: string;
+  stressLevel: string;
+  screenTime: string;
+
+  // Family history
+  familyDiabetes: boolean;
+  familyHeartDisease: boolean;
+  familyHypertension: boolean;
+
+  // Personal medical history
+  personalDiabetes: boolean;
+  personalHeartDisease: boolean;
+  personalHypertension: boolean;
+  medications: string;
+
+  // Social factors
+  educationLevel: string;
+  occupationType: string;
+  residenceType: string;
+  socialSupportScore: string;
+  mentalHealthScore: string;
 }
 
 interface PredictionResult {
@@ -68,12 +105,16 @@ interface PredictionResult {
   confidence_score: number;
   key_factors: string[];
   recommendations: string[];
+  assessmentType?: string;
+  timestamp?: string;
 }
 
 export default function Assessment() {
   const [activeTab, setActiveTab] = useState("selection");
   const [selectedAssessment, setSelectedAssessment] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [showResults, setShowResults] = useState(false);
+  const [predictionResult, setPredictionResult] = useState<PredictionResult | null>(null);
   const navigate = useNavigate();
 
   const [assessmentData, setAssessmentData] = useState<HealthAssessmentData>({
@@ -91,7 +132,44 @@ export default function Assessment() {
 
     // Diabetes fields
     pregnancies: "", glucoseDiabetes: "", bloodPressure: "", skinThickness: "",
-    insulin: "", diabetesPedigreeFunction: ""
+    insulin: "", diabetesPedigreeFunction: "",
+
+    // Additional health metrics
+    waistCircumference: "",
+    systolicBP: "",
+    diastolicBP: "",
+    fastingGlucose: "",
+    totalCholesterol: "",
+    hdlCholesterol: "",
+    ldlCholesterol: "",
+    triglycerides: "",
+
+    // Lifestyle factors
+    smokingStatus: "",
+    alcoholUse: "",
+    physicalActivityLevel: "",
+    sleepQuality: "",
+    dietQualityScore: "",
+    stressLevel: "",
+    screenTime: "",
+
+    // Family history
+    familyDiabetes: false,
+    familyHeartDisease: false,
+    familyHypertension: false,
+
+    // Personal medical history
+    personalDiabetes: false,
+    personalHeartDisease: false,
+    personalHypertension: false,
+    medications: "",
+
+    // Social factors
+    educationLevel: "",
+    occupationType: "",
+    residenceType: "",
+    socialSupportScore: "",
+    mentalHealthScore: "",
   });
 
   // Auto-calculate BMI
@@ -182,95 +260,52 @@ export default function Assessment() {
 
     try {
       const data = prepareDataForBackend();
-
       if (!selectedAssessment) throw new Error("No assessment selected");
 
-      let result: PredictionResult;
-
-      try {
-        const unified = await predict(selectedAssessment as AssessmentType, data);
-        result = {
-          risk_percentage: unified.risk_percentage,
-          risk_category: unified.risk_category,
-          confidence_score: unified.confidence_score,
-          key_factors: unified.key_factors,
-          recommendations: unified.recommendations,
-        } as PredictionResult;
-      } catch (fetchError: any) {
-        console.error("Prediction service error:", fetchError);
-        throw new Error(`Failed to get prediction from ML service: ${fetchError.message || fetchError}`);
-      }
-
-      const enrichedResult = {
-        ...result,
-        assessmentType: selectedAssessment,
-        timestamp: new Date().toISOString()
+      const unified = await predict(selectedAssessment as AssessmentType, data);
+      const result: PredictionResult = {
+        risk_percentage: unified.risk_percentage,
+        risk_category: unified.risk_category,
+        confidence_score: unified.confidence_score,
+        key_factors: unified.key_factors,
+        recommendations: unified.recommendations,
       };
 
-      // Store results in localStorage (for backward compatibility)
+      const enrichedResult = { ...result, assessmentType: selectedAssessment, timestamp: new Date().toISOString() };
+
+      // Store and save
       localStorage.setItem("assessmentData", JSON.stringify(assessmentData));
       localStorage.setItem("predictionResult", JSON.stringify(enrichedResult));
-
-      // Save to user data service
-      userDataService.saveUserProfile({
-        healthData: {
-          age: assessmentData.age,
-          sex: assessmentData.sex,
-          height: assessmentData.height,
-          weight: assessmentData.weight,
-          waistCircumference: assessmentData.waistCircumference,
-          bmi: assessmentData.bmi,
-        },
-        vitals: {
-          systolicBP: assessmentData.systolicBP,
-          diastolicBP: assessmentData.diastolicBP,
-          heartRate: assessmentData.heartRate,
-          fastingGlucose: assessmentData.fastingGlucose,
-          totalCholesterol: assessmentData.totalCholesterol,
-          hdlCholesterol: assessmentData.hdlCholesterol,
-          ldlCholesterol: assessmentData.ldlCholesterol,
-          triglycerides: assessmentData.triglycerides,
-        },
-        lifestyle: {
-          smokingStatus: assessmentData.smokingStatus,
-          alcoholUse: assessmentData.alcoholUse,
-          physicalActivityLevel: assessmentData.physicalActivityLevel,
-          sleepDuration: assessmentData.sleepDuration,
-          sleepQuality: assessmentData.sleepQuality,
-          dietQualityScore: assessmentData.dietQualityScore,
-          stressLevel: assessmentData.stressLevel,
-          screenTime: assessmentData.screenTime,
-        },
-        medicalHistory: {
-          familyDiabetes: assessmentData.familyDiabetes,
-          familyHeartDisease: assessmentData.familyHeartDisease,
-          familyHypertension: assessmentData.familyHypertension,
-          personalDiabetes: assessmentData.personalDiabetes,
-          personalHeartDisease: assessmentData.personalHeartDisease,
-          personalHypertension: assessmentData.personalHypertension,
-          medications: assessmentData.medications,
-        },
-        socialFactors: {
-          educationLevel: assessmentData.educationLevel,
-          occupationType: assessmentData.occupationType,
-          residenceType: assessmentData.residenceType,
-          socialSupportScore: assessmentData.socialSupportScore,
-          mentalHealthScore: assessmentData.mentalHealthScore,
-        }
-      });
-
-      // Save assessment result
       userDataService.saveAssessmentResult(assessmentData, enrichedResult);
 
-      navigate("/results");
+      // Save to saved reports for dropdown
+      const savedReports = JSON.parse(localStorage.getItem("savedReports") || "[]");
+      const newReport = {
+        id: Date.now(),
+        type: selectedAssessment,
+        risk_percentage: result.risk_percentage,
+        risk_category: result.risk_category,
+        timestamp: new Date().toISOString(),
+        assessmentData: assessmentData,
+        predictionResult: enrichedResult
+      };
+      savedReports.unshift(newReport);
+      // Keep only last 10 reports
+      if (savedReports.length > 10) savedReports.pop();
+      localStorage.setItem("savedReports", JSON.stringify(savedReports));
 
-    } catch (error) {
-      console.error("Error submitting assessment:", error);
-      alert("Error submitting assessment. Please try again.");
+      // Navigate to dashboard
+      navigate("/dashboard");
+    } catch (error: any) {
+      console.error("Error:", error);
+      alert("Error getting prediction. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
+
+  const getRiskColor = (p: number) => p < 20 ? "text-green-600" : p < 50 ? "text-yellow-600" : p < 75 ? "text-orange-600" : "text-red-600";
+  const getRiskBg = (p: number) => p < 20 ? "from-green-50 to-green-100" : p < 50 ? "from-yellow-50 to-yellow-100" : p < 75 ? "from-orange-50 to-orange-100" : "from-red-50 to-red-100";
 
   const startAssessment = (type: string) => {
     setSelectedAssessment(type);
@@ -311,6 +346,51 @@ export default function Assessment() {
 
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
+          {/* Inline Results Display */}
+          {showResults && predictionResult && (
+            <div className="space-y-6 mb-8">
+              <Card className={`border-0 shadow-2xl bg-gradient-to-br ${getRiskBg(predictionResult.risk_percentage)}`}>
+                <CardContent className="p-8">
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center space-x-4">
+                      {predictionResult.assessmentType === "diabetes" && <Stethoscope className="w-8 h-8 text-purple-500" />}
+                      {predictionResult.assessmentType === "hypertension" && <Heart className="w-8 h-8 text-red-500" />}
+                      {predictionResult.assessmentType === "stroke" && <Brain className="w-8 h-8 text-orange-500" />}
+                      <div>
+                        <h2 className="text-2xl font-bold text-gray-900 capitalize">{predictionResult.assessmentType} Risk Assessment</h2>
+                        <p className="text-gray-600">AI prediction with {(predictionResult.confidence_score * 100).toFixed(1)}% confidence</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className={`text-6xl font-bold ${getRiskColor(predictionResult.risk_percentage)}`}>{predictionResult.risk_percentage}%</div>
+                      <Badge className="mt-2 text-lg px-4 py-1">{predictionResult.risk_category}</Badge>
+                    </div>
+                  </div>
+                  <div className="space-y-4">
+                    <div><div className="flex justify-between mb-2"><span className="text-sm font-medium">Risk Level</span><span className="text-sm text-gray-600">{predictionResult.risk_percentage}%</span></div><Progress value={predictionResult.risk_percentage} className="h-3" /></div>
+                    <div><div className="flex justify-between mb-2"><span className="text-sm font-medium">Confidence</span><span className="text-sm text-gray-600">{(predictionResult.confidence_score * 100).toFixed(1)}%</span></div><Progress value={predictionResult.confidence_score * 100} className="h-3" /></div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                <Card className="border-0 shadow-xl">
+                  <CardHeader><CardTitle className="flex items-center space-x-2"><BarChart3 className="w-5 h-5 text-primary" /><span>Key Risk Factors</span></CardTitle></CardHeader>
+                  <CardContent className="space-y-3">{predictionResult.key_factors.map((f, i) => (<div key={i} className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg"><div className="w-2 h-2 rounded-full bg-primary"></div><span className="text-sm font-medium text-gray-800">{f}</span></div>))}</CardContent>
+                </Card>
+                <Card className="border-0 shadow-xl">
+                  <CardHeader><CardTitle className="flex items-center space-x-2"><Target className="w-5 h-5 text-primary" /><span>Recommendations</span></CardTitle></CardHeader>
+                  <CardContent className="space-y-3">{predictionResult.recommendations.slice(0, 4).map((r, i) => (<div key={i} className="flex items-start space-x-3 p-3 bg-green-50 rounded-lg border border-green-200"><CheckCircle className="w-4 h-4 text-green-600 mt-0.5" /><span className="text-sm text-green-800">{r}</span></div>))}</CardContent>
+                </Card>
+              </div>
+
+              <div className="flex gap-4 justify-center">
+                <Button onClick={() => navigate("/results")} className="bg-primary hover:bg-primary/90"><FileText className="w-4 h-4 mr-2" />View Full Report</Button>
+                <Button variant="outline" onClick={() => { setShowResults(false); setPredictionResult(null); setActiveTab("selection"); }}><ArrowLeft className="w-4 h-4 mr-2" />New Assessment</Button>
+              </div>
+            </div>
+          )}
+
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="selection">Choose Assessment</TabsTrigger>

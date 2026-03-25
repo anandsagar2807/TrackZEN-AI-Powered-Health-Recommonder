@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Heart, Activity, Apple, Moon, Brain, Calendar, Target,
   CheckCircle, Clock, TrendingUp, Shield, AlertCircle,
-  Dumbbell, Utensils, Stethoscope, Pills, BookOpen
+  Dumbbell, Utensils, Stethoscope, Pill, BookOpen
 } from "lucide-react";
 import { Link } from "react-router-dom";
 

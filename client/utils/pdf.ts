@@ -646,7 +646,8 @@ export function generateDashboardReport(
       doc.text(vital.value, 20, y + 20);
 
       doc.setFontSize(8);
-      doc.setTextColor(vital.status === "Normal" ? COLORS.success : COLORS.warning);
+      const vitalColor = vital.status === "Normal" ? COLORS.success : COLORS.warning;
+      doc.setTextColor(vitalColor[0], vitalColor[1], vitalColor[2]);
       doc.text(vital.status, 20, y + 27);
 
       y += 35;
@@ -671,7 +672,8 @@ export function generateDashboardReport(
     doc.setTextColor(...COLORS.dark);
     doc.text(trend.metric, 20, y + 8);
 
-    doc.setTextColor(trend.status === "positive" ? COLORS.success : COLORS.warning);
+    const trendColor = trend.status === "positive" ? COLORS.success : COLORS.warning;
+    doc.setTextColor(trendColor[0], trendColor[1], trendColor[2]);
     doc.text(trend.trend, 100, y + 8);
 
     y += 16;
@@ -734,8 +736,6 @@ export function generateDashboardReport(
   });
 
   y += 32;
-
-  // Footer
   doc.setFontSize(8);
   doc.setTextColor(...COLORS.gray);
   doc.text("© 2024 TrackZEN - Empowering preventive healthcare through AI technology", 105, y + 5, { align: "center" });

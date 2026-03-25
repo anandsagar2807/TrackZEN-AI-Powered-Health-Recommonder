@@ -435,7 +435,9 @@ class OSMService {
         out center meta;
       `;
 
-      const response = await fetch(this.overpassUrl, {
+      // Use the first available endpoint
+      const endpoint = this.overpassEndpoints[0];
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'text/plain',

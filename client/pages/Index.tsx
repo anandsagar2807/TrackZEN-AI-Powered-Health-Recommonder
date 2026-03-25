@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Heart, Brain, CheckCircle, ArrowRight, Stethoscope, BarChart3, Star, Target, MessageCircle } from "lucide-react";
+import { Heart, Brain, CheckCircle, ArrowRight, Stethoscope, BarChart3, Star, Target, MessageCircle, Linkedin, Github, Shield, Activity, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import Banner from "@/components/landing/Banner";
@@ -17,10 +17,12 @@ export default function Index() {
       <nav className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-40">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-              <Heart className="h-5 w-5 text-white" />
+            <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center shadow-lg">
+              <svg viewBox="0 0 24 24" className="h-6 w-6 text-white" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+              </svg>
             </div>
-            <span className="text-xl font-bold text-gray-900">TrackZEN</span>
+            <span className="text-xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">TrackZEN</span>
           </div>
           <div className="hidden md:flex space-x-6">
             <Link to="/" className="text-sm font-medium text-gray-900">Home</Link>
@@ -67,25 +69,34 @@ export default function Index() {
 
             {/* Stats Cards */}
             <div className="mt-12 grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-              <Card className="border-0 shadow-lg bg-white/80 backdrop-blur">
+              <Card className="border-0 shadow-lg bg-white/80 backdrop-blur hover:shadow-xl transition-shadow">
                 <CardContent className="p-6 text-center">
-                  <div className="text-3xl font-bold text-primary mb-2">3</div>
-                  <div className="text-sm text-gray-600">Disease Models</div>
-                  <div className="text-xs text-gray-500 mt-1">Diabetes, Hypertension, Stroke</div>
+                  <div className="w-12 h-12 mx-auto mb-3 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center">
+                    <Shield className="h-6 w-6 text-white" />
+                  </div>
+                  <div className="text-3xl font-bold text-primary mb-2">AI-Powered</div>
+                  <div className="text-sm text-gray-600">Preventive Healthcare</div>
+                  <div className="text-xs text-gray-500 mt-1">Smart risk assessment</div>
                 </CardContent>
               </Card>
-              <Card className="border-0 shadow-lg bg-white/80 backdrop-blur">
+              <Card className="border-0 shadow-lg bg-white/80 backdrop-blur hover:shadow-xl transition-shadow">
                 <CardContent className="p-6 text-center">
-                  <div className="text-3xl font-bold text-primary mb-2">95%</div>
-                  <div className="text-sm text-gray-600">Accuracy Rate</div>
-                  <div className="text-xs text-gray-500 mt-1">Based on clinical validation</div>
+                  <div className="w-12 h-12 mx-auto mb-3 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center">
+                    <Activity className="h-6 w-6 text-white" />
+                  </div>
+                  <div className="text-3xl font-bold text-primary mb-2">Real-time</div>
+                  <div className="text-sm text-gray-600">Health Monitoring</div>
+                  <div className="text-xs text-gray-500 mt-1">Track your progress</div>
                 </CardContent>
               </Card>
-              <Card className="border-0 shadow-lg bg-white/80 backdrop-blur">
+              <Card className="border-0 shadow-lg bg-white/80 backdrop-blur hover:shadow-xl transition-shadow">
                 <CardContent className="p-6 text-center">
-                  <div className="text-3xl font-bold text-primary mb-2">50k+</div>
-                  <div className="text-sm text-gray-600">Assessments</div>
-                  <div className="text-xs text-gray-500 mt-1">Completed successfully</div>
+                  <div className="w-12 h-12 mx-auto mb-3 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center">
+                    <Users className="h-6 w-6 text-white" />
+                  </div>
+                  <div className="text-3xl font-bold text-primary mb-2">Personalized</div>
+                  <div className="text-sm text-gray-600">Care Plans</div>
+                  <div className="text-xs text-gray-500 mt-1">Tailored recommendations</div>
                 </CardContent>
               </Card>
             </div>
@@ -274,52 +285,56 @@ export default function Index() {
           </div>
 
           <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            {/* Developer 1 */}
-            <Card className="border-0 shadow-xl hover:shadow-2xl transition-all duration-300 bg-gradient-to-br from-blue-50 to-indigo-100/50">
+            {/* Developer 1 - Juluri Bhavani Koushik */}
+            <Card className="border-0 shadow-xl hover:shadow-2xl transition-all duration-300 bg-gradient-to-br from-sky-50 to-blue-100/50">
               <CardContent className="p-8 text-center">
-                <div className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-4xl shadow-lg">
-                  👨‍💻
+                <div className="w-40 h-40 mx-auto mb-6 rounded-full overflow-hidden shadow-xl border-4 border-sky-300 bg-white">
+                  <img 
+                    src="/koushik.png" 
+                    alt="Juluri Bhavani Koushik" 
+                    className="w-full h-full object-cover"
+                    style={{ imageRendering: 'crisp-edges' }}
+                  />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-2">Juluri Bhavani Koushik</h3>
-                <Badge className="bg-blue-500 text-white mb-4">Full Stack Developer</Badge>
+                <Badge className="bg-sky-500 text-white mb-4">Full Stack Developer</Badge>
                 <p className="text-gray-600 text-sm mb-4">
                   Passionate about building AI-powered healthcare solutions that make preventive care accessible to everyone.
                 </p>
-                <div className="flex justify-center space-x-3">
-                  <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                    <span className="text-sm">💼</span>
-                  </div>
-                  <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                    <span className="text-sm">🎯</span>
-                  </div>
-                  <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                    <span className="text-sm">🚀</span>
-                  </div>
+                <div className="flex justify-center space-x-4">
+                  <a href="https://linkedin.com/in/juluribhavanikoushik" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-blue-100 hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors group">
+                    <Linkedin className="h-5 w-5 text-blue-600 group-hover:text-white" />
+                  </a>
+                  <a href="https://github.com/juluribhavanikoushik" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-gray-100 hover:bg-gray-800 rounded-full flex items-center justify-center transition-colors group">
+                    <Github className="h-5 w-5 text-gray-700 group-hover:text-white" />
+                  </a>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Developer 2 */}
-            <Card className="border-0 shadow-xl hover:shadow-2xl transition-all duration-300 bg-gradient-to-br from-sky-50 to-blue-100/50">
+            {/* Developer 2 - Anand Sagar Gurram */}
+            <Card className="border-0 shadow-xl hover:shadow-2xl transition-all duration-300 bg-gradient-to-br from-blue-50 to-indigo-100/50">
               <CardContent className="p-8 text-center">
-                <div className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-sky-500 to-blue-600 rounded-full flex items-center justify-center text-4xl shadow-lg">
-                  👨‍🔬
+                <div className="w-48 h-48 mx-auto mb-6 rounded-full overflow-hidden shadow-xl border-4 border-blue-300 bg-white">
+                  <img 
+                    src="/sagar.png" 
+                    alt="Anand Sagar Gurram" 
+                    className="w-full h-full object-cover"
+                    style={{ imageRendering: 'crisp-edges' }}
+                  />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-2">Anand Sagar Gurram</h3>
-                <Badge className="bg-sky-500 text-white mb-4">ML Engineer & Developer</Badge>
+                <Badge className="bg-blue-500 text-white mb-4">Software Engineer</Badge>
                 <p className="text-gray-600 text-sm mb-4">
                   Expert in machine learning and healthcare analytics, dedicated to improving health outcomes through technology.
                 </p>
-                <div className="flex justify-center space-x-3">
-                  <div className="w-8 h-8 bg-sky-100 rounded-full flex items-center justify-center">
-                    <span className="text-sm">🧠</span>
-                  </div>
-                  <div className="w-8 h-8 bg-sky-100 rounded-full flex items-center justify-center">
-                    <span className="text-sm">💡</span>
-                  </div>
-                  <div className="w-8 h-8 bg-sky-100 rounded-full flex items-center justify-center">
-                    <span className="text-sm">🔬</span>
-                  </div>
+                <div className="flex justify-center space-x-4">
+                  <a href="https://linkedin.com/in/anandsagargurram" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-blue-100 hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors group">
+                    <Linkedin className="h-5 w-5 text-blue-600 group-hover:text-white" />
+                  </a>
+                  <a href="https://github.com/anandsagargurram" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-gray-100 hover:bg-gray-800 rounded-full flex items-center justify-center transition-colors group">
+                    <Github className="h-5 w-5 text-gray-700 group-hover:text-white" />
+                  </a>
                 </div>
               </CardContent>
             </Card>
@@ -368,10 +383,12 @@ export default function Index() {
           <div className="grid md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center space-x-2 mb-4">
-                <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                  <Heart className="h-5 w-5 text-white" />
+                <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-lg flex items-center justify-center shadow">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                  </svg>
                 </div>
-                <span className="text-xl font-bold text-gray-900">TrackZEN</span>
+                <span className="text-xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">TrackZEN</span>
               </div>
               <p className="text-gray-600 text-sm">
                 AI-powered preventive care and risk assessment platform.

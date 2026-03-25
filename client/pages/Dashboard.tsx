@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import HumanBody from "@/components/ui/human-body";
 import {
   Heart, Activity, TrendingUp, Calendar, User, Scale,
@@ -13,7 +14,7 @@ import {
   AlertTriangle, CheckCircle, Zap, BarChart3, MapPin,
   Stethoscope, Bell, Settings, Download, Share2, Plus,
   Award, Flame, Moon, Apple, Dumbbell, Eye, RefreshCw,
-  Calculator
+  Calculator, FileText, Trash2
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
@@ -38,6 +39,16 @@ interface HealthGoal {
   dueDate: string;
 }
 
+interface SavedReport {
+  id: number;
+  type: string;
+  risk_percentage: number;
+  risk_category: string;
+  timestamp: string;
+  assessmentData: any;
+  predictionResult: any;
+}
+
 export default function Dashboard() {
   const [height, setHeight] = useState("170");
   const [weight, setWeight] = useState("72");
@@ -46,10 +57,70 @@ export default function Dashboard() {
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [activeView, setActiveView] = useState<"overview" | "body" | "goals" | "trends">("overview");
   const [refreshing, setRefreshing] = useState(false);
+  const [savedReports, setSavedReports] = useState<SavedReport[]>([]);
+  const [selectedReportId, setSelectedReportId] = useState<string>("");
 
   useEffect(() => {
     loadDashboardData();
+    loadSavedReports();
   }, []);
+
+  const loadSavedReports = () => {
+    const reports = JSON.parse(localStorage.getItem("savedReports") || "[]");
+    setSavedReports(reports);
+  };
+
+  const exportSelectedReport = () => {
+    if (!selectedReportId) {
+      toast({ title: "No Report Selected", description: "Please select a report from the dropdown to export." });
+      return;
+    }
+
+    const report = savedReports.find(r => r.id.toString() === selectedReportId);
+    if (report) {
+      try {
+        const filename = generateHealthReport(
+          report.predictionResult,
+          report.assessmentData,
+          healthMetrics,
+          { predictionResult: report.predictionResult, assessmentData: report.assessmentData }
+        );
+        toast({ title: "PDF Exported Successfully", description: `Saved as ${filename}` });
+      } catch (e) {
+        console.error(e);
+        toast({ title: "Export failed", description: "Please try again." });
+      }
+    }
+  };
+
+  const deleteReport = (reportId: number) => {
+    const updatedReports = savedReports.filter(r => r.id !== reportId);
+    localStorage.setItem("savedReports", JSON.stringify(updatedReports));
+    setSavedReports(updatedReports);
+    if (selectedReportId === reportId.toString()) {
+      setSelectedReportId("");
+    }
+    toast({ title: "Report Deleted", description: "The report has been removed from your history." });
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  const getReportTypeLabel = (type: string) => {
+    switch (type) {
+      case 'diabetes': return 'Diabetes';
+      case 'hypertension': return 'Hypertension';
+      case 'stroke': return 'Heart Disease';
+      default: return type;
+    }
+  };
 
   const loadDashboardData = async () => {
     setRefreshing(true);
@@ -270,47 +341,88 @@ export default function Dashboard() {
                   }
                 </p>
               </div>
-              <div className="flex space-x-2 mt-4 md:mt-0">
-                <Button variant="outline" size="sm" onClick={() => {
-                  try {
-                    const result = localStorage.getItem("predictionResult");
-                    const data = localStorage.getItem("assessmentData");
-                    if (result && data) {
-                      const prediction = JSON.parse(result);
-                      const assessment = JSON.parse(data);
-                      const filename = generateHealthReport(prediction, assessment, healthMetrics, dashboardData);
-                      toast({ title: "PDF Exported Successfully", description: `Saved as ${filename}` });
-                    } else if (dashboardData.predictionResult) {
-                      const filename = generateDashboardReport(dashboardData as any, dashboardData.assessmentData, healthMetrics);
-                      toast({ title: "PDF Exported Successfully", description: `Saved as ${filename}` });
-                    } else {
-                      toast({ title: "No data to export", description: "Please complete an assessment first." });
+              <div className="flex flex-col space-y-3 mt-4 md:mt-0">
+                <div className="flex space-x-2">
+                  <Button variant="outline" size="sm" onClick={() => {
+                    try {
+                      const result = localStorage.getItem("predictionResult");
+                      const data = localStorage.getItem("assessmentData");
+                      if (result && data) {
+                        const prediction = JSON.parse(result);
+                        const assessment = JSON.parse(data);
+                        const filename = generateHealthReport(prediction, assessment, healthMetrics, dashboardData);
+                        toast({ title: "PDF Exported Successfully", description: `Saved as ${filename}` });
+                      } else if (dashboardData.predictionResult) {
+                        const filename = generateDashboardReport(dashboardData as any, dashboardData.assessmentData, healthMetrics);
+                        toast({ title: "PDF Exported Successfully", description: `Saved as ${filename}` });
+                      } else {
+                        toast({ title: "No data to export", description: "Please complete an assessment first." });
+                      }
+                    } catch (e) {
+                      console.error(e);
+                      toast({ title: "Export failed", description: "Please try again." });
                     }
-                  } catch (e) {
-                    console.error(e);
-                    toast({ title: "Export failed", description: "Please try again." });
-                  }
-                }}>
-                  <Download className="w-4 h-4 mr-2" />
-                  Export PDF
-                </Button>
-                <Button variant="outline" size="sm" onClick={async () => {
-                  const url = window.location.origin + "/dashboard";
-                  if (navigator.share) {
-                    try { await navigator.share({ title: "TrackZEN Dashboard", url }); } catch { }
-                  } else {
-                    try { await navigator.clipboard.writeText(url); toast({ title: "Link copied" }); } catch { }
-                  }
-                }}>
-                  <Share2 className="w-4 h-4 mr-2" />
-                  Share
-                </Button>
-                <Button asChild>
-                  <Link to="/assessment">
-                    <Plus className="w-4 h-4 mr-2" />
-                    New Assessment
-                  </Link>
-                </Button>
+                  }}>
+                    <Download className="w-4 h-4 mr-2" />
+                    Export PDF
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={async () => {
+                    const url = window.location.origin + "/dashboard";
+                    if (navigator.share) {
+                      try { await navigator.share({ title: "TrackZEN Dashboard", url }); } catch { }
+                    } else {
+                      try { await navigator.clipboard.writeText(url); toast({ title: "Link copied" }); } catch { }
+                    }
+                  }}>
+                    <Share2 className="w-4 h-4 mr-2" />
+                    Share
+                  </Button>
+                  <Button asChild>
+                    <Link to="/assessment">
+                      <Plus className="w-4 h-4 mr-2" />
+                      New Assessment
+                    </Link>
+                  </Button>
+                </div>
+
+                {/* Saved Reports Dropdown */}
+                {savedReports.length > 0 && (
+                  <div className="flex items-center space-x-2 p-3 bg-white/80 rounded-lg border border-gray-200 shadow-sm">
+                    <FileText className="w-4 h-4 text-primary" />
+                    <Select value={selectedReportId} onValueChange={setSelectedReportId}>
+                      <SelectTrigger className="flex-1 h-9">
+                        <SelectValue placeholder="Select a saved report to export..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {savedReports.map((report) => (
+                          <SelectItem key={report.id} value={report.id.toString()}>
+                            <div className="flex items-center justify-between w-full">
+                              <span>{getReportTypeLabel(report.type)} - {report.risk_percentage}% Risk</span>
+                              <span className="text-xs text-gray-500 ml-2">{formatDate(report.timestamp)}</span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      size="sm"
+                      onClick={exportSelectedReport}
+                      disabled={!selectedReportId}
+                      className="bg-primary hover:bg-primary/90"
+                    >
+                      <Download className="w-4 h-4" />
+                    </Button>
+                    {selectedReportId && (
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => deleteReport(parseInt(selectedReportId))}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -636,7 +748,7 @@ export default function Dashboard() {
                           </div>
                           <Progress
                             value={bmiResult > 30 ? 100 : (bmiResult / 30) * 100}
-                            className="mt-3 h-2"
+                            className="mt-3 h-2"     
                           />
                         </div>
                       )}

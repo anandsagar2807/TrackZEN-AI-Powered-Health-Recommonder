@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
-  Heart, Brain, Lungs, Activity, Eye, Ear,
+  Heart, Brain, Activity, Eye, Ear,
   Shield, AlertTriangle, CheckCircle, Info
 } from "lucide-react";
 
